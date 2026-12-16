@@ -346,7 +346,6 @@ static int EvalPosition(Position* pos) {
 			notOnlyPawns += phaseVal[pt];
 		scoreMg += mg_pst[pc][sq];
 		scoreEg += eg_pst[pc][sq];
-		//if (pt == PAWN)printf("%d ", eg_pst[pc][sq]);
 	}
 	phase = min(24,phase);
 	int score = (scoreMg * phase + scoreEg * (24 - phase)) / 24;
@@ -514,9 +513,7 @@ static int GenerateMoves(Position* pos, Move* const moveList, int onlyCaptures, 
 	return num_moves;
 }
 
-static void PrintBitboard(U64 bb, int flip) {
-	if (flip)
-		bb = FLIP_BB(bb);
+static void PrintBitboard(U64 bb) {
 	const char* s = "   +---+---+---+---+---+---+---+---+\n";
 	const char* t = "     A   B   C   D   E   F   G   H\n";
 	printf(t);
@@ -634,7 +631,7 @@ static int SearchAlpha(Position* pos, int alpha, int beta, int depth, int ply, i
 		if (depth > 2 && staticEval >= beta && doNull && notOnlyPawns) {
 			Position npos = *pos;
 			npos.color ^= COLOR_MASK;
-			npos.ep = 0;
+			npos.ep = SQ_NB;
 			if (-SearchAlpha(&npos, -beta, -alpha, depth - 4 - depth / 5 - min((staticEval - beta) / 196, 3), ply + 1, 0) >= beta)
 				return beta;
 		}
